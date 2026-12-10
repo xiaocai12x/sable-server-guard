@@ -1,0 +1,151 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+group = mod_group_id
+version = mod_version
+
+base {
+    archivesName = "sable_server_guard-${minecraft_version}"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    mavenCentral()
+    maven {
+        name = 'RyanHCode'
+        url = 'https://maven.ryanhcode.dev/releases'
+        content {
+            includeGroupAndSubgroups('dev.ryanhcode')
+        }
+    }
+}
+
+neoForge {
+    version = neoforge_version
+
+    parchment {
+        minecraftVersion = parchment_minecraft_version
+        mappingsVersion = parchment_mappings_version
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+
+    runs {
+        server {
+            server()
+            gameDirectory = file('run/server')
+            programArgument '--nogui'
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = file('run/gametest')
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+        }
+    }
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+dependencies {
+    // Public compile-only API dependencies from RyanHCode Maven (never packaged into output JAR)
+    compileOnly("dev.ryanhcode.sable:sable-neoforge-1.21.1:${sable_version}") {
+        transitive = false
+    }
+    compileOnly("dev.ryanhcode.sable-companion:sable-companion-common-1.21.1:${sable_companion_version}") {
+        transitive = false
+    }
+
+    // Optional local runtime mods for isolated server / GameTest verification (ignored by git).
+    // Place Sable + optional target mods (Create, Create Aeronautics, Tetra, Art of Forging, etc.) into libs/.
+    if (file('libs').isDirectory()) {
+        localRuntime fileTree(dir: 'libs', include: '*.jar', excludes: [
+            'sable-companion-*.jar',
+            'ponder-*.jar',
+            'Registrate-*.jar'
+        ])
+    }
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+    testImplementation 'com.electronwill.night-config:core:3.8.3'
+    testImplementation 'com.electronwill.night-config:toml:3.8.3'
+    testImplementation 'org.slf4j:slf4j-api:2.0.16'
+    testRuntimeOnly 'org.slf4j:slf4j-simple:2.0.16'
+}
+
+def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    def values = [
+        mod_id: mod_id,
+        mod_name: mod_name,
+        mod_license: mod_license,
+        mod_version: mod_version
+    ]
+    inputs.properties(values)
+    expand(values)
+    from 'src/main/templates'
+    into layout.buildDirectory.dir('generated/sources/modMetadata')
+}
+
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+def hasNonAsciiProjectPath = org.gradle.internal.os.OperatingSystem.current().isWindows() &&
+        !projectDir.absolutePath.chars().allMatch { it < 128 }
+
+if (hasNonAsciiProjectPath) {
+    def asciiTestRoot = new File(System.getProperty('java.io.tmpdir'), "gradle-test-staging/${project.name}")
+    def stageMainClassesForTest = tasks.register('stageMainClassesForTest', Sync) {
+        from sourceSets.main.output
+        into new File(asciiTestRoot, 'main')
+    }
+    def stageTestClassesForTest = tasks.register('stageTestClassesForTest', Sync) {
+        from sourceSets.test.output
+        into new File(asciiTestRoot, 'test')
+    }
+    tasks.named('test', Test) {
+        dependsOn stageMainClassesForTest, stageTestClassesForTest
+        useJUnitPlatform()
+        testClassesDirs = files(new File(asciiTestRoot, 'test'))
+        classpath = files(new File(asciiTestRoot, 'test'), new File(asciiTestRoot, 'main')) +
+                configurations.testRuntimeClasspath.filter { it.absolutePath.chars().allMatch { c -> c < 128 } }
+    }
+} else {
+    tasks.named('test', Test) {
+        useJUnitPlatform()
+    }
+}
+
+tasks.named('jar', Jar) {
+    includeEmptyDirs = false
+    // Keep GameTest classes & templates strictly out of the production server JAR
+    exclude 'dev/cerdavia/sableserverguard/gametest/**'
+    exclude 'data/sable_server_guard/structure/**'
+    from('LICENSE') {
+        into 'META-INF'
+    }
+    manifest {
+        attributes(
+            'Specification-Title': mod_name,
+            'Specification-Vendor': 'Cerdavia Team',
+            'Specification-Version': mod_version,
+            'Implementation-Title': mod_name,
+            'Implementation-Vendor': 'Cerdavia Team',
+            'Implementation-Version': mod_version,
+            'MixinConfigs': 'sable_server_guard.mixins.json'
+        )
+    }
+}

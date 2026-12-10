@@ -1,0 +1,30 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.cerdavia.sableserverguard.mixin",
+  "plugin": "dev.cerdavia.sableserverguard.SableGuardMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "lifecycle.LevelPlotGuardMixin",
+    "lifecycle.BoundTickingBlockEntityGuardMixin",
+    "lifecycle.ServerSubLevelGuardMixin",
+    "lifecycle.SubLevelHeatMapManagerGuardMixin",
+    "lifecycle.SubLevelContainerGuardMixin",
+    "lifecycle.ServerSubLevelContainerGuardMixin",
+    "lifecycle.SubLevelHoldingChunkMapGuardMixin",
+    "lifecycle.RigidBodyHandleGuardMixin",
+    "lifecycle.ActiveSableCompanionGuardMixin",
+    "lifecycle.LaunchedPlungerEntityGuardMixin",
+    "chunk.SimulatedLodestoneChunkGuardMixin",
+    "chunk.CreateControlledContraptionChunkGuardMixin",
+    "chunk.AeronauticsPropellerChunkGuardMixin",
+    "item.EntityGetterItemGuardMixin",
+    "item.SubLevelEntityCollisionItemGuardMixin",
+    "collision.SubLevelCollisionEntryGuardMixin",
+    "collision.SubLevelCollisionPruneMixin",
+    "optional.DragonMistEffectGuardMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

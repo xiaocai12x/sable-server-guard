@@ -1,0 +1,29 @@
+# Gradle & build artifacts
+.gradle/
+build/
+out/
+*.class
+
+# Local runtime test servers & third-party test mods
+run/
+libs/
+
+# IDE & editor files
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+bin/
+
+# OS & temporary files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+hs_err_pid*.log
+replay_pid*.log
