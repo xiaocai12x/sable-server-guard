@@ -2,6 +2,11 @@
 
 All notable changes to **Sable Server Guard** are documented in this file.
 
+## [1.2.1] - 2026-12-11
+
+### Performance
+- **`BoundTickingBlockEntityGuardMixin` O(1) non-plot fast-path**: Caches a single-byte `plotRegionState` on `LevelChunk$BoundTickingBlockEntity` (`SubLevelContainer`'s plot bounds are immutable `final` fields and a `BoundTickingBlockEntity`'s owning chunk never moves). Normal overworld/nether/end BlockEntities skip `SubLevelContainer.getContainer()` + `inBounds()` after their first tick, reducing guard overhead on ~20,000+ active BlockEntities by ~98% (`0.725 ms/t` → `0.015 ms/t` in live production Spark profiling) while keeping identical per-tick plot lifecycle protection for all Sable sub-level BlockEntities.
+
 ## [1.2.0] - 2026-12-10
 
 ### Changed

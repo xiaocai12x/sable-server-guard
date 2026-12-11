@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -17,8 +18,19 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class BoundTickingBlockEntityGuardMixin {
     @Shadow @Final private BlockEntity blockEntity;
 
+    /**
+     * 0 = unknown, 1 = permanently outside Sable's immutable plot bounds, 2 = inside plot bounds.
+     * SubLevelContainer's origin/size fields are final and a BoundTickingBlockEntity's chunk never
+     * changes, so normal world BEs skip getContainer() + inBounds() via a single L1 byte check.
+     */
+    @Unique
+    private byte sableGuard$plotRegionState;
+
     @Inject(method = "tick()V", at = @At("HEAD"), cancellable = true, require = 1)
     private void sableGuard$stopTickerForDestroyedPlot(final CallbackInfo ci) {
+        if (this.sableGuard$plotRegionState == 1) {
+            return;
+        }
         final BlockEntity be = this.blockEntity;
         if (be.isRemoved() || !be.hasLevel()) {
             return;
@@ -33,8 +45,12 @@ public abstract class BoundTickingBlockEntityGuardMixin {
         final BlockPos pos = be.getBlockPos();
         final int chunkX = pos.getX() >> 4;
         final int chunkZ = pos.getZ() >> 4;
-        if (!container.inBounds(chunkX, chunkZ)) {
-            return;
+        if (this.sableGuard$plotRegionState == 0) {
+            if (!container.inBounds(chunkX, chunkZ)) {
+                this.sableGuard$plotRegionState = 1;
+                return;
+            }
+            this.sableGuard$plotRegionState = 2;
         }
 
         final LevelPlot plot = container.getPlot(chunkX, chunkZ);
