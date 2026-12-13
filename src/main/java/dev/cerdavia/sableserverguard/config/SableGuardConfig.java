@@ -3,6 +3,9 @@ package dev.cerdavia.sableserverguard.config;
 public record SableGuardConfig(
         boolean lifecycleEnabled,
         boolean yieldToSableBetterTps,
+        boolean freezeVoidSubLevels,
+        double voidFreezeDepthBelowMinY,
+        boolean holdingThrashBackoffEnabled,
         boolean chunkLeakGuardEnabled,
         boolean itemIsolationEnabled,
         boolean skipEntityCollisions,
@@ -20,6 +23,10 @@ public record SableGuardConfig(
         int warnEveryNOccurrences,
         boolean trackBypassCounters
 ) {
+    public static final double MIN_VOID_FREEZE_DEPTH = 0.0D;
+    public static final double MAX_VOID_FREEZE_DEPTH = 4_096.0D;
+    public static final double DEFAULT_VOID_FREEZE_DEPTH = 32.0D;
+
     public static final int MIN_WARNING_KEYS = 32;
     public static final int MAX_WARNING_KEYS = 16_384;
     public static final int MIN_WARN_CADENCE = 1;
@@ -38,6 +45,11 @@ public record SableGuardConfig(
     public static final int DEFAULT_MAX_AREA_EFFECT_CLOUDS_PER_CHUNK = 32;
 
     public SableGuardConfig {
+        if (!Double.isFinite(voidFreezeDepthBelowMinY)) {
+            voidFreezeDepthBelowMinY = DEFAULT_VOID_FREEZE_DEPTH;
+        } else {
+            voidFreezeDepthBelowMinY = Math.clamp(voidFreezeDepthBelowMinY, MIN_VOID_FREEZE_DEPTH, MAX_VOID_FREEZE_DEPTH);
+        }
         if (!Double.isFinite(maxMotionSpeed)) {
             maxMotionSpeed = DEFAULT_MAX_MOTION_SPEED;
         } else {
@@ -57,9 +69,58 @@ public record SableGuardConfig(
         warnEveryNOccurrences = Math.clamp(warnEveryNOccurrences, MIN_WARN_CADENCE, MAX_WARN_CADENCE);
     }
 
+    /** Backwards-compatible 18-arg constructor for existing tests/callers. */
+    public SableGuardConfig(
+            final boolean lifecycleEnabled,
+            final boolean yieldToSableBetterTps,
+            final boolean chunkLeakGuardEnabled,
+            final boolean itemIsolationEnabled,
+            final boolean skipEntityCollisions,
+            final boolean skipSubLevelBlockCollision,
+            final boolean collisionGuardEnabled,
+            final boolean guardNonFiniteMotion,
+            final double maxMotionSpeed,
+            final boolean pruneToPlotBounds,
+            final int maxLocalBlockScanVolume,
+            final boolean skipPrimedTntSubLevelCollision,
+            final boolean artOfForgingDragonMistGuard,
+            final boolean areaEffectCloudChunkCapEnabled,
+            final int maxAreaEffectCloudsPerChunk,
+            final int maxTrackedWarningKeys,
+            final int warnEveryNOccurrences,
+            final boolean trackBypassCounters
+    ) {
+        this(
+                lifecycleEnabled,
+                yieldToSableBetterTps,
+                true,
+                DEFAULT_VOID_FREEZE_DEPTH,
+                true,
+                chunkLeakGuardEnabled,
+                itemIsolationEnabled,
+                skipEntityCollisions,
+                skipSubLevelBlockCollision,
+                collisionGuardEnabled,
+                guardNonFiniteMotion,
+                maxMotionSpeed,
+                pruneToPlotBounds,
+                maxLocalBlockScanVolume,
+                skipPrimedTntSubLevelCollision,
+                artOfForgingDragonMistGuard,
+                areaEffectCloudChunkCapEnabled,
+                maxAreaEffectCloudsPerChunk,
+                maxTrackedWarningKeys,
+                warnEveryNOccurrences,
+                trackBypassCounters
+        );
+    }
+
     public static SableGuardConfig defaults() {
         return new SableGuardConfig(
                 true,
+                true,
+                true,
+                DEFAULT_VOID_FREEZE_DEPTH,
                 true,
                 true,
                 true,
@@ -78,6 +139,14 @@ public record SableGuardConfig(
                 100,
                 false
         );
+    }
+
+    public boolean isVoidSubLevelFreezeActive() {
+        return lifecycleEnabled && freezeVoidSubLevels;
+    }
+
+    public boolean isHoldingThrashBackoffActive() {
+        return lifecycleEnabled && holdingThrashBackoffEnabled;
     }
 
     public boolean isEntityCollisionSkipActive() {

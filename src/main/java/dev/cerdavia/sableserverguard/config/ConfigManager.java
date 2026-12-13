@@ -86,6 +86,12 @@ public final class ConfigManager {
                 "Enable lifecycle crash protection mixins (requires restart to change mixin loading).");
         dirty |= ensureDefault(lifecycle, "yieldToSableBetterTps", defaults.yieldToSableBetterTps(),
                 "Automatically yield overlapping container/holding-map/collision-prune mixins when SableBetterTPS is installed (requires restart).");
+        dirty |= ensureDefault(lifecycle, "freezeVoidSubLevels", defaults.freezeVoidSubLevels(),
+                "Freeze physics and zero velocity for sub-levels fallen deep below world minBuildHeight (hot-reloadable; prevents void physics thrashing without deleting ships).");
+        dirty |= ensureDefault(lifecycle, "voidFreezeDepthBelowMinY", defaults.voidFreezeDepthBelowMinY(),
+                "Depth in blocks below level minBuildHeight at which void-fallen sub-levels freeze [0.0..4096.0] (default 32.0 => y < -96 in Overworld; hot-reloadable).");
+        dirty |= ensureDefault(lifecycle, "holdingThrashBackoffEnabled", defaults.holdingThrashBackoffEnabled(),
+                "Apply bounded exponential reload cooldowns (10s..120s) to holding sub-levels that fail to load or repeatedly unload/reload rapidly (hot-reloadable).");
 
         final CommentedConfig chunkLeakGuard = ensureSection(root, "chunkLeakGuard",
                 "Non-loading chunk read guards that prevent perpetual Ticket[unknown 33] (23x23 = 529 chunk) leaks in Create / Simulated / Aeronautics.");
@@ -137,6 +143,9 @@ public final class ConfigManager {
         final SableGuardConfig parsed = new SableGuardConfig(
                 readBoolean(lifecycle, "enabled", defaults.lifecycleEnabled()),
                 readBoolean(lifecycle, "yieldToSableBetterTps", defaults.yieldToSableBetterTps()),
+                readBoolean(lifecycle, "freezeVoidSubLevels", defaults.freezeVoidSubLevels()),
+                readDouble(lifecycle, "voidFreezeDepthBelowMinY", defaults.voidFreezeDepthBelowMinY()),
+                readBoolean(lifecycle, "holdingThrashBackoffEnabled", defaults.holdingThrashBackoffEnabled()),
                 readBoolean(chunkLeakGuard, "enabled", defaults.chunkLeakGuardEnabled()),
                 readBoolean(itemIsolation, "enabled", defaults.itemIsolationEnabled()),
                 readBoolean(itemIsolation, "skipEntityCollisions", defaults.skipEntityCollisions()),

@@ -33,6 +33,9 @@ public final class GuardDiagnostics {
     private static final LongAdder REMOVED_BODY_GUARD_TRIPS = new LongAdder();
     private static final LongAdder DRAGON_MIST_RECURSION_BLOCKS = new LongAdder();
     private static final LongAdder AREA_EFFECT_CLOUD_CAP_DROPS = new LongAdder();
+    private static final LongAdder VOID_SUB_LEVEL_FREEZES = new LongAdder();
+    private static final LongAdder HOLDING_THRASH_BACKOFFS = new LongAdder();
+    private static final LongAdder HOLDING_THRASH_SKIPS = new LongAdder();
 
     // Collision guard circuit-breaker counters (cold anomaly paths, always tracked)
     private static final LongAdder COLLISION_NON_FINITE_TRIPS = new LongAdder();
@@ -131,6 +134,18 @@ public final class GuardDiagnostics {
         AREA_EFFECT_CLOUD_CAP_DROPS.increment();
     }
 
+    public static void recordVoidSubLevelFreeze() {
+        VOID_SUB_LEVEL_FREEZES.increment();
+    }
+
+    public static void recordHoldingThrashBackoff() {
+        HOLDING_THRASH_BACKOFFS.increment();
+    }
+
+    public static void recordHoldingThrashSkip() {
+        HOLDING_THRASH_SKIPS.increment();
+    }
+
     public static void recordCollisionNonFiniteTrip() {
         COLLISION_NON_FINITE_TRIPS.increment();
     }
@@ -190,6 +205,9 @@ public final class GuardDiagnostics {
                 REMOVED_BODY_GUARD_TRIPS.sum(),
                 DRAGON_MIST_RECURSION_BLOCKS.sum(),
                 AREA_EFFECT_CLOUD_CAP_DROPS.sum(),
+                VOID_SUB_LEVEL_FREEZES.sum(),
+                HOLDING_THRASH_BACKOFFS.sum(),
+                HOLDING_THRASH_SKIPS.sum(),
                 COLLISION_NON_FINITE_TRIPS.sum(),
                 COLLISION_SPEED_LIMIT_TRIPS.sum(),
                 COLLISION_VOLUME_CAP_TRIPS.sum(),
@@ -214,6 +232,9 @@ public final class GuardDiagnostics {
         REMOVED_BODY_GUARD_TRIPS.reset();
         DRAGON_MIST_RECURSION_BLOCKS.reset();
         AREA_EFFECT_CLOUD_CAP_DROPS.reset();
+        VOID_SUB_LEVEL_FREEZES.reset();
+        HOLDING_THRASH_BACKOFFS.reset();
+        HOLDING_THRASH_SKIPS.reset();
         COLLISION_NON_FINITE_TRIPS.reset();
         COLLISION_SPEED_LIMIT_TRIPS.reset();
         COLLISION_VOLUME_CAP_TRIPS.reset();
@@ -236,6 +257,9 @@ public final class GuardDiagnostics {
             long removedBodyGuardTrips,
             long dragonMistRecursionBlocks,
             long areaEffectCloudCapDrops,
+            long voidSubLevelFreezes,
+            long holdingThrashBackoffs,
+            long holdingThrashSkips,
             long collisionNonFiniteTrips,
             long collisionSpeedLimitTrips,
             long collisionVolumeCapTrips,

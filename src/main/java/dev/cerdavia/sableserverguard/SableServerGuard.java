@@ -6,6 +6,7 @@ import dev.cerdavia.sableserverguard.config.ConfigManager;
 import dev.cerdavia.sableserverguard.config.SableGuardConfig;
 import dev.cerdavia.sableserverguard.diagnostics.GuardDiagnostics;
 import dev.cerdavia.sableserverguard.entity.AreaEffectCloudGuard;
+import dev.cerdavia.sableserverguard.lifecycle.HoldingThrashGuard;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -17,7 +18,7 @@ import org.slf4j.Logger;
 @Mod(SableServerGuard.MOD_ID)
 public final class SableServerGuard {
     public static final String MOD_ID = "sable_server_guard";
-    public static final String VERSION = "1.2.1";
+    public static final String VERSION = "1.2.2";
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public SableServerGuard(final IEventBus modBus, final ModContainer container) {
@@ -41,6 +42,7 @@ public final class SableServerGuard {
 
     private static void onServerStopping(final ServerStoppingEvent event) {
         AreaEffectCloudGuard.clearAll();
+        HoldingThrashGuard.clearAll();
         GuardDiagnostics.reset();
     }
 }

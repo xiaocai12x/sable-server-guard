@@ -78,7 +78,7 @@ public final class GuardCommands {
         }
 
         source.sendSuccess(() -> Component.literal(String.format(
-                "  生命周期与可选防护计数: 失效方块实体=%d, 重复移除忽略=%d, 旧引用拦截=%d, 孤儿索引清理=%d, 热图分裂中止=%d, 异常槽位隔离=%d, 失效刚体拦截=%d, 龙息递归拦截=%d, 药水云超限丢弃=%d | 警告LRU=%d/%d",
+                "  生命周期与可选防护计数: 失效方块实体=%d, 重复移除忽略=%d, 旧引用拦截=%d, 孤儿索引清理=%d, 热图分裂中止=%d, 异常槽位隔离=%d, 失效刚体拦截=%d, 虚空子世界冻结=%d, 抖动退避=%d(跳过=%d), 龙息递归拦截=%d, 药水云超限丢弃=%d | 警告LRU=%d/%d",
                 snap.staleBlockEntityStops(),
                 snap.idempotentRemovalSkips(),
                 snap.staleRemovalRefusals(),
@@ -86,6 +86,9 @@ public final class GuardCommands {
                 snap.heatmapSplitStops(),
                 snap.incompleteRemovalQuarantines(),
                 snap.removedBodyGuardTrips(),
+                snap.voidSubLevelFreezes(),
+                snap.holdingThrashBackoffs(),
+                snap.holdingThrashSkips(),
                 snap.dragonMistRecursionBlocks(),
                 snap.areaEffectCloudCapDrops(),
                 snap.trackedWarningKeys(),

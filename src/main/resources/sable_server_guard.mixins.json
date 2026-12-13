@@ -12,6 +12,7 @@
     "lifecycle.SubLevelContainerGuardMixin",
     "lifecycle.ServerSubLevelContainerGuardMixin",
     "lifecycle.SubLevelHoldingChunkMapGuardMixin",
+    "lifecycle.SubLevelHoldingChunkGuardMixin",
     "lifecycle.RigidBodyHandleGuardMixin",
     "lifecycle.ActiveSableCompanionGuardMixin",
     "lifecycle.LaunchedPlungerEntityGuardMixin",

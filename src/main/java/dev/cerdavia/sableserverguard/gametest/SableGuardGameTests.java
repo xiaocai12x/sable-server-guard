@@ -937,6 +937,54 @@ public final class SableGuardGameTests {
         }
     }
 
+    @GameTest(template = "empty", batch = "lifecycle", timeoutTicks = 120)
+    public static void voidFallenSubLevelFreezesPhysicsAndStopsVelocity(final GameTestHelper helper) {
+        GuardDiagnostics.reset();
+        final SableGuardConfig previous = ConfigManager.get();
+        ConfigManager.overrideForTests(SableGuardConfig.defaults());
+
+        final ServerLevel level = helper.getLevel();
+        final ServerSubLevelContainer container = SubLevelContainer.getContainer(level);
+        final BlockPos source = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(source, Blocks.STONE.defaultBlockState());
+
+        final ServerSubLevel subLevel = assemble(level, source, List.of(source));
+        try {
+            final RigidBodyHandle handle = RigidBodyHandle.of(subLevel);
+            if (handle == null || !handle.isValid()) {
+                helper.fail("Expected valid RigidBodyHandle for void-freeze test sub-level");
+                return;
+            }
+            // Teleport sub-level deep into the void (below Overworld minY - 32 => -96, e.g. y = -120)
+            // with downward velocity, matching the live production y = -111 stuck sub-level.
+            final double deepVoidY = level.getMinBuildHeight() - 56.0D;
+            handle.teleport(new Vector3d(source.getX() + 0.5D, deepVoidY, source.getZ() + 0.5D), new Quaterniond());
+            handle.addLinearAndAngularVelocity(new Vector3d(0.0D, -25.0D, 0.0D), new Vector3d(1.0D, 0.0D, 0.0D));
+            subLevel.updateBoundingBox();
+            subLevel.forceUpdateGlobalBounds();
+
+            final var physicsSystem = container.physicsSystem();
+            subLevel.prePhysicsTick(physicsSystem, handle, 0.05D);
+
+            final GuardDiagnostics.Snapshot snap = GuardDiagnostics.snapshot();
+            if (snap.voidSubLevelFreezes() < 1L) {
+                helper.fail("Expected voidSubLevelFreezes >= 1 below y="
+                        + (level.getMinBuildHeight() - previous.voidFreezeDepthBelowMinY())
+                        + " (bbox=" + subLevel.boundingBox() + "), got " + snap);
+                return;
+            }
+            if (!SableGuardMixinPlugin.appliedMixins().contains("lifecycle.SubLevelHoldingChunkGuardMixin")) {
+                helper.fail("Expected lifecycle.SubLevelHoldingChunkGuardMixin to be applied");
+                return;
+            }
+            helper.succeed();
+        } finally {
+            container.removeSubLevel(subLevel, SubLevelRemovalReason.REMOVED);
+            container.processSubLevelRemovals();
+            ConfigManager.overrideForTests(previous);
+        }
+    }
+
     private static SableGuardConfig withBypassCounters(final boolean trackCounters, final boolean skipTnt) {
         return new SableGuardConfig(
                 true, true, true,

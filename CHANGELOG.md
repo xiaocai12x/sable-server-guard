@@ -2,6 +2,13 @@
 
 All notable changes to **Sable Server Guard** are documented in this file.
 
+## [1.2.2] - 2026-12-13
+
+### Added
+- **Void-fallen SubLevel physics freeze (`ServerSubLevelGuardMixin`)**: Automatically resets velocity (`pipeline.resetVelocity`) and skips `prePhysicsTick` once a `ServerSubLevel`'s bounding box falls below `level.getMinBuildHeight() - voidFreezeDepthBelowMinY` (default `32.0`, i.e., `Y < -96` in the Overworld), stopping perpetual void physics thrashing with zero SubLevel data loss. Hot-reloadable via `freezeVoidSubLevels` and `voidFreezeDepthBelowMinY` in `[lifecycleGuard]`.
+- **SubLevel holding-chunk load/unload thrash backoff (`HoldingThrashGuard`, `SubLevelHoldingChunkGuardMixin`, `SubLevelHoldingChunkMapGuardMixin`)**: Tracks per-SubLevel rapid unload cycles (`>= 3` unloads within 30 seconds) and consecutive holding-load failures in a bounded-LRU (1,024 entries), applying exponential reload cooldown (`10s → 20s → 40s → 80s → 120s`) directly at `SubLevelHoldingChunk#canLoadSubLevel` so deferred SubLevels remain safely preserved in `loadedHoldingSubLevels` with zero data loss. Hot-reloadable via `holdingThrashBackoffEnabled` in `[lifecycleGuard]`.
+- **Diagnostics & command counters**: Added `voidSubLevelFreezes` and `holdingThrashDefers` counters to `GuardDiagnostics` and `/sableguard status`.
+
 ## [1.2.1] - 2026-12-11
 
 ### Performance
